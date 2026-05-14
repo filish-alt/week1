@@ -38,7 +38,32 @@ def generate_mock_financial_news(n=1000):
     df.to_csv('data/raw_analyst_ratings.csv', index=False)
     print("Mock data generated at data/raw_analyst_ratings.csv")
 
+def generate_mock_stock_prices(symbol='AAPL', n=1000):
+    start_date = datetime(2023, 1, 1)
+    dates = [start_date + timedelta(days=i) for i in range(n)]
+    
+    # Filter for weekdays only (approximate)
+    trading_dates = [d for d in dates if d.weekday() < 5]
+    n_trading = len(trading_dates)
+    
+    close_prices = 150 + np.cumsum(np.random.normal(0, 2, n_trading))
+    data = {
+        'Date': trading_dates,
+        'Open': close_prices * (1 + np.random.normal(0, 0.01, n_trading)),
+        'High': close_prices * (1 + np.abs(np.random.normal(0, 0.02, n_trading))),
+        'Low': close_prices * (1 - np.abs(np.random.normal(0, 0.02, n_trading))),
+        'Close': close_prices,
+        'Volume': np.random.randint(1000000, 5000000, n_trading)
+    }
+    
+    df = pd.DataFrame(data)
+    df.to_csv(f'data/{symbol}_historical.csv', index=False)
+    print(f"Mock stock prices generated at data/{symbol}_historical.csv")
+
 if __name__ == "__main__":
     import os
     os.makedirs('data', exist_ok=True)
     generate_mock_financial_news()
+    generate_mock_stock_prices('AAPL')
+    generate_mock_stock_prices('MSFT')
+    generate_mock_stock_prices('GOOGL')
