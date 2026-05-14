@@ -11,3 +11,7 @@ notebook
 wordcloud
 spacy
 gensim
+TA-Lib
+pynance
+textblob
+vaderSentiment
